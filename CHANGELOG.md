@@ -4,6 +4,13 @@ All notable changes to Glyphy are documented here.
 
 ---
 
+## [1.4.2](https://github.com/kalagar/Glyphy/compare/v1.4.1...v1.4.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* detect RTL text across YouTube and YouTube Studio ([#38](https://github.com/kalagar/Glyphy/issues/38)) ([94b8fd8](https://github.com/kalagar/Glyphy/commit/94b8fd8d74f5dfd24b702bca53ae103adeb5f72b))
+
 ## [1.4.1](https://github.com/kalagar/Glyphy/compare/v1.4.0...v1.4.1) (2026-06-20)
 
 
