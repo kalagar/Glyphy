@@ -53,6 +53,30 @@ html:not([dir="rtl"]) body :is(
 /* Comments and titles: align to the reading side. */
 :is(h1, h3, #content-text, #video-title, #video-title *) {
   text-align: start !important;
+}
+/* Studio pins "...Read more" over the bottom-right corner, where RTL lines start.
+   Move it to the left, where they end, with a Persian label. The content script
+   sets dir="auto" on #content-text so :dir() works for single-paragraph comments.
+   ponytail: any RTL paragraph flips the button; CSS can't tell which one is cut off. */
+ytcp-comment #content-text:is(:dir(rtl), :has(> :dir(rtl))) + #more {
+  right: auto !important;
+  left: 0 !important;
+  direction: rtl !important;
+  padding-right: 32px !important;
+  font-size: 0 !important;
+  color: #00796b !important;
+  background: linear-gradient(to left, transparent, var(--read-more-background-color, #fff) 28px) !important;
+}
+ytcp-comment #content-text:is(:dir(rtl), :has(> :dir(rtl))) + #more::after {
+  content: "\u0628\u06CC\u0634\u062A\u0631 \u0628\u062E\u0648\u0627\u0646\u06CC\u062F \u2193";
+  font-size: 1.3rem;
+}
+ytcp-comment #content-text + #more:hover::after {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+html[dark] ytcp-comment #content-text:is(:dir(rtl), :has(> :dir(rtl))) + #more {
+  color: #4db6ac !important;
 }`;
   var GENERAL_RTL_CSS = '[lang|="ar"], [lang|="fa"], [lang|="he"], [lang|="ur"], [dir="rtl"] {\n  unicode-bidi: plaintext !important;\n  text-align: start !important;\n}';
   var CHATGPT_RTL_CSS = [
@@ -102,9 +126,20 @@ html:not([dir="rtl"]) body :is(
     const style = document.getElementById(RTL_STYLE_ID);
     if (style) style.remove();
   }
+  function markStudioComments() {
+    document.querySelectorAll("ytcp-comment #content-text:not([dir])").forEach((el) => {
+      el.dir = "auto";
+    });
+  }
+  var studioObserver = new MutationObserver(markStudioComments);
   function render(config) {
     const enabled = config ? config.enabled !== false : false;
     const rtl = resolveRtl(hostname, config, enabled);
+    studioObserver.disconnect();
+    if (rtl && hostname === "studio.youtube.com") {
+      markStudioComments();
+      studioObserver.observe(document, { childList: true, subtree: true });
+    }
     if (rtl) {
       let css;
       if (DEFAULT_RTL_HOSTNAMES.has(hostname)) {

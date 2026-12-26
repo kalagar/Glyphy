@@ -13,7 +13,7 @@ A browser extension (Manifest V3) for Chrome, Edge, Firefox, and Safari that let
 - **Icon font protection** — glyph/icon fonts (Material Icons, Font Awesome, etc.) are excluded from the override so icons keep rendering correctly
 - **Options page** — manage all configured sites in one place; includes quick-access rows for popular sites (Google, YouTube, Gmail, LinkedIn, ChatGPT, X, and more) plus a form to add any custom domain
 - **Export / import settings** — back up all your per-domain font rules as a JSON file or restore them on another machine
-- **Per-site RTL toggle** — enable RTL text support (`unicode-bidi: plaintext; text-align: start`) per site from the Options page or directly from the popup; covers Arabic, Persian, Hebrew, Urdu, and other RTL scripts with regional subtag support (e.g. `ar-SA`, `fa-IR`); on YouTube and YouTube Studio it is on by default once the site is configured, detecting direction per text (RTL comments and titles align right)
+- **Per-site RTL toggle** — enable RTL text support (`unicode-bidi: plaintext; text-align: start`) per site from the Options page or directly from the popup; covers Arabic, Persian, Hebrew, Urdu, and other RTL scripts with regional subtag support (e.g. `ar-SA`, `fa-IR`); on YouTube and YouTube Studio it is on by default once the site is configured, detecting direction per text (RTL comments and titles align right; Studio's "Read more" moves to the left as «بیشتر بخوانید»)
 
 ## Screenshots
 

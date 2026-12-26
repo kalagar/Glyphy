@@ -41,9 +41,23 @@ function removeRtlFix() {
   if (style) style.remove();
 }
 
+// Studio comments carry no direction of their own; dir="auto" lets RTL_CSS match
+// them with :dir(rtl). It stays correct when Studio recycles a row for new text.
+function markStudioComments() {
+  document.querySelectorAll('ytcp-comment #content-text:not([dir])')
+    .forEach(el => { el.dir = 'auto'; });
+}
+const studioObserver = new MutationObserver(markStudioComments);
+
 function render(config) {
   const enabled = config ? config.enabled !== false : false;
   const rtl = resolveRtl(hostname, config, enabled);
+
+  studioObserver.disconnect();
+  if (rtl && hostname === 'studio.youtube.com') {
+    markStudioComments();
+    studioObserver.observe(document, { childList: true, subtree: true });
+  }
 
   if (rtl) {
     let css;
