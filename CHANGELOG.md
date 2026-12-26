@@ -4,6 +4,14 @@ All notable changes to Glyphy are documented here.
 
 ---
 
+## [1.4.3](https://github.com/kalagar/Glyphy/compare/v1.4.2...v1.4.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* keep Studio Read more button from covering comment text ([#42](https://github.com/kalagar/Glyphy/issues/42)) ([44e214b](https://github.com/kalagar/Glyphy/commit/44e214bd82b5395225e777bcd9ed44223d734637))
+* move Studio Read more button to the left on RTL comments ([#40](https://github.com/kalagar/Glyphy/issues/40)) ([9f903c3](https://github.com/kalagar/Glyphy/commit/9f903c328c437cd0bf1150f91de4865a6e8cc82f))
+
 ## [1.4.2](https://github.com/kalagar/Glyphy/compare/v1.4.1...v1.4.2) (2026-12-26)
 
 
