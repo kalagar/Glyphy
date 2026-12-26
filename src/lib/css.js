@@ -55,6 +55,30 @@ html:not([dir="rtl"]) body :is(
 /* Comments and titles: align to the reading side. */
 :is(h1, h3, #content-text, #video-title, #video-title *) {
   text-align: start !important;
+}
+/* Studio pins "...Read more" over the bottom-right corner, where RTL lines start.
+   Move it to the left, where they end, with a Persian label. The content script
+   sets dir="auto" on #content-text so :dir() works for single-paragraph comments.
+   ponytail: any RTL paragraph flips the button; CSS can't tell which one is cut off. */
+ytcp-comment #content-text:is(:dir(rtl), :has(> :dir(rtl))) + #more {
+  right: auto !important;
+  left: 0 !important;
+  direction: rtl !important;
+  padding-right: 32px !important;
+  font-size: 0 !important;
+  color: #00796b !important;
+  background: linear-gradient(to left, transparent, var(--read-more-background-color, #fff) 28px) !important;
+}
+ytcp-comment #content-text:is(:dir(rtl), :has(> :dir(rtl))) + #more::after {
+  content: "بیشتر بخوانید ↓";
+  font-size: 1.3rem;
+}
+ytcp-comment #content-text + #more:hover::after {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+html[dark] ytcp-comment #content-text:is(:dir(rtl), :has(> :dir(rtl))) + #more {
+  color: #4db6ac !important;
 }`;
 
 /**
