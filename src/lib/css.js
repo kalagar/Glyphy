@@ -56,23 +56,44 @@ html:not([dir="rtl"]) body :is(
 :is(h1, h3, #content-text, #video-title, #video-title *) {
   text-align: start !important;
 }
-/* Studio pins "...Read more" over the bottom-right corner, where RTL lines start.
-   Move it to the left, where they end, with a Persian label. The content script
-   sets dir="auto" on #content-text so :dir() works for single-paragraph comments.
-   ponytail: any RTL paragraph flips the button; CSS can't tell which one is cut off. */
+/* Studio floats "...Read more" over the last visible line, covering words. Pin it to
+   the end of line 4 (right for LTR, left with a Persian label for RTL) and fade the
+   text out from under it. A mask, not a button background, so it holds on hover,
+   highlight and dark theme. Don't change #expander's height or clipping: Studio
+   measures it to decide whether the button exists at all.
+   The content script sets dir="auto" on #content-text so :dir() works for
+   single-paragraph comments.
+   ponytail: any RTL paragraph flips the button; CSS can't tell which one is cut off.
+   The faded width is fixed; raise 100px if a wide custom font outgrows it. */
+ytcp-comment[can-expand]:not([expanded]) #content-text {
+  --glyphy-line: var(--ytcp-font-body1-line-height, 2rem);
+  --glyphy-end: left;
+  mask:
+    linear-gradient(#000, #000) 0 0 / 100% calc(var(--glyphy-line) * 3) no-repeat,
+    linear-gradient(to var(--glyphy-end), transparent 100px, #000 150px)
+      0 calc(var(--glyphy-line) * 3) / 100% var(--glyphy-line) no-repeat !important;
+}
+ytcp-comment #content-text:is(:dir(rtl), :has(> :dir(rtl))) {
+  --glyphy-end: right !important;
+}
+ytcp-comment #content-text + #more {
+  top: calc(var(--ytcp-font-body1-line-height, 2rem) * 3) !important;
+  right: 0 !important;
+  left: auto !important;
+  background: none !important;
+}
 ytcp-comment #content-text:is(:dir(rtl), :has(> :dir(rtl))) + #more {
   right: auto !important;
   left: 0 !important;
   direction: rtl !important;
-  padding-right: 32px !important;
   font-size: 0 !important;
   color: #00796b !important;
-  background: linear-gradient(to left, transparent, var(--read-more-background-color, #fff) 28px) !important;
 }
 ytcp-comment #content-text:is(:dir(rtl), :has(> :dir(rtl))) + #more::after {
   content: "بیشتر بخوانید ↓";
   font-size: 1.3rem;
 }
+ytcp-comment #content-text + #more:hover,
 ytcp-comment #content-text + #more:hover::after {
   text-decoration: underline;
   text-underline-offset: 4px;
