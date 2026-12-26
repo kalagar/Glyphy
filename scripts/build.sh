@@ -52,6 +52,7 @@ cp manifest.json content.js popup.js options.js \
    popup.html options.html popup.css options.css \
    LICENSE "$TMP_DIR/"
 cp -r icons "$TMP_DIR/"
+rm -f "$TMP_DIR/icons/chameleon.png"  # 1 MB source artwork, unused at runtime
 
 # Build Chrome zip (Web Store upload format).
 rm -f "$CHROME_OUT"

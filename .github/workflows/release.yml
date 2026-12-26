@@ -39,7 +39,7 @@ jobs:
         run: |
           npm install -g web-ext
           web-ext build --source-dir . --artifacts-dir dist \
-            --ignore-files '.github/**' 'README.md' 'LICENSE'
+            --ignore-files '.github/**' 'README.md' 'LICENSE' 'icons/chameleon.png'
 
       - name: Upload zip to release
         uses: softprops/action-gh-release@v2
