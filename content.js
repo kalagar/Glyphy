@@ -28,20 +28,32 @@
     const safe = String(font).replace(/["\\]/g, "\\$&");
     return `*${ICON_EXCLUSIONS} { font-family: "${safe}" !important; }`;
   }
-  var RTL_CSS = [
-    // Watch page: video comments
-    "ytd-comment-renderer yt-formatted-string",
-    "ytd-comment-renderer #content-text",
-    // Watch page: video title and description
-    "h1.ytd-video-primary-info-renderer yt-formatted-string",
-    "#description yt-formatted-string",
-    // Channel about page
-    "ytd-channel-about-metadata-renderer yt-formatted-string",
-    // YouTube Studio: title/description inputs and comment text
-    "ytcp-mention-textbox [contenteditable]",
-    "tp-yt-paper-input .input-content",
-    ".ytcp-comment-dialog-detail .ytcp-ve"
-  ].join(",\n") + " {\n  unicode-bidi: plaintext !important;\n  text-align: start !important;\n}";
+  var RTL_CSS = `
+html:not([dir="rtl"]) body * {
+  unicode-bidi: plaintext !important;
+}
+/* Isolated inline text is invisible to its block's direction detection, so
+   un-isolate text wrappers. Links stay isolated: "@user \u0633\u0644\u0627\u0645" is still RTL. */
+html:not([dir="rtl"]) body :is(
+  yt-formatted-string > span,
+  .ytAttributedStringHost span,
+  :is(a, h1, h3, yt-attributed-string, #video-title) > :is(span, yt-formatted-string),
+  ytd-text-inline-expander :is(yt-attributed-string, yt-formatted-string)
+) {
+  unicode-bidi: normal !important;
+}
+#content-text:not([hidden]) {
+  display: block !important;
+  unicode-bidi: plaintext !important;
+}
+/* Studio content list: the link shrinks to its text, leaving nothing to align in. */
+.video-title-wrapper #video-title {
+  display: block !important;
+}
+/* Comments and titles: align to the reading side. */
+:is(h1, h3, #content-text, #video-title, #video-title *) {
+  text-align: start !important;
+}`;
   var GENERAL_RTL_CSS = '[lang|="ar"], [lang|="fa"], [lang|="he"], [lang|="ur"], [dir="rtl"] {\n  unicode-bidi: plaintext !important;\n  text-align: start !important;\n}';
   var CHATGPT_RTL_CSS = [
     '[data-message-author-role="assistant"] .markdown',
