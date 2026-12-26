@@ -25,23 +25,37 @@ export function buildFontCss(font) {
 
 /**
  * RTL fix for YouTube and YouTube Studio.
- * Uses unicode-bidi: plaintext so the browser's bidi algorithm determines
- * direction from the first strong character in each element — no JS scanning needed.
+ * unicode-bidi: plaintext picks each element's direction from its first strong
+ * character. Applied to everything because YouTube keeps renaming its components.
+ * ponytail: "Python چیست" stays LTR (first strong char is Latin); needs JS
+ * text scanning if that matters.
  */
-export const RTL_CSS = [
-  // Watch page: video comments
-  'ytd-comment-renderer yt-formatted-string',
-  'ytd-comment-renderer #content-text',
-  // Watch page: video title and description
-  'h1.ytd-video-primary-info-renderer yt-formatted-string',
-  '#description yt-formatted-string',
-  // Channel about page
-  'ytd-channel-about-metadata-renderer yt-formatted-string',
-  // YouTube Studio: title/description inputs and comment text
-  'ytcp-mention-textbox [contenteditable]',
-  'tp-yt-paper-input .input-content',
-  '.ytcp-comment-dialog-detail .ytcp-ve',
-].join(',\n') + ' {\n  unicode-bidi: plaintext !important;\n  text-align: start !important;\n}';
+export const RTL_CSS = `
+html:not([dir="rtl"]) body * {
+  unicode-bidi: plaintext !important;
+}
+/* Isolated inline text is invisible to its block's direction detection, so
+   un-isolate text wrappers. Links stay isolated: "@user سلام" is still RTL. */
+html:not([dir="rtl"]) body :is(
+  yt-formatted-string > span,
+  .ytAttributedStringHost span,
+  :is(a, h1, h3, yt-attributed-string, #video-title) > :is(span, yt-formatted-string),
+  ytd-text-inline-expander :is(yt-attributed-string, yt-formatted-string)
+) {
+  unicode-bidi: normal !important;
+}
+#content-text:not([hidden]) {
+  display: block !important;
+  unicode-bidi: plaintext !important;
+}
+/* Studio content list: the link shrinks to its text, leaving nothing to align in. */
+.video-title-wrapper #video-title {
+  display: block !important;
+}
+/* Comments and titles: align to the reading side. */
+:is(h1, h3, #content-text, #video-title, #video-title *) {
+  text-align: start !important;
+}`;
 
 /**
  * General RTL fix for non-YouTube sites.
