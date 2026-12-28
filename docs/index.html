@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glyphy: your font on any website</title>
+<meta name="description" content="A free, open-source browser extension that applies any font installed on your computer to the websites you choose.">
+<meta property="og:title" content="Glyphy: your font on any website">
+<meta property="og:description" content="Pick an installed font for each website. Glyphy remembers it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kalagar.github.io/Glyphy/">
+<meta property="og:image" content="https://kalagar.github.io/Glyphy/images/after.png">
+<link rel="icon" href="images/logo.png">
+<style>
+:root { --ink:#1a0048; --soft:#574a78; --paper:#fff; --tint:#e6fbf6; --line:#cfe5e4; --blue:#0b45e0; --focus:#0b45e0; --page-font:system-ui, sans-serif; color-scheme:light; }
+@media (prefers-color-scheme:dark) {
+  :root { --ink:#f1edff; --soft:#b9aedb; --paper:#130032; --tint:#1f0a4a; --line:#3c2670; --blue:#3df0d0; --focus:#3df0d0; color-scheme:dark; }
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--paper); color:var(--ink); font:18px/1.6 var(--page-font); }
+button, select, input { font-family:inherit; }
+a { color:var(--blue); text-underline-offset:3px; }
+:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+.wrap { max-width:1080px; margin-inline:auto; padding-inline:24px; }
+nav { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:center; padding-block:20px; }
+nav .name { margin-right:auto; font-weight:700; font-size:20px; }
+h1, h2, h3 { line-height:1.12; text-wrap:balance; margin:0; }
+h1 { font-size:clamp(40px, 6.4vw, 72px); letter-spacing:-.025em; }
+h2 { font-size:clamp(28px, 4vw, 42px); letter-spacing:-.015em; }
+h3 { font-size:20px; }
+p { margin:12px 0 0; max-width:62ch; }
+.soft { color:var(--soft); }
+.hero { display:grid; grid-template-columns:1.5fr 1fr; gap:48px; align-items:center; padding-block:48px 72px; }
+.hero img { width:100%; max-width:340px; height:auto; justify-self:center; }
+.hero p { font-size:20px; }
+.picker { margin-top:28px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.picker label { font-weight:600; }
+select { font-size:18px; padding:10px 14px; border:2px solid var(--ink); border-radius:10px; background:var(--paper); color:var(--ink); max-width:100%; }
+.btn { display:inline-block; padding:12px 22px; border-radius:10px; background:#1a0048; color:#fff; font-weight:700; text-decoration:none; border:2px solid #1a0048; }
+@media (prefers-color-scheme:dark) { .btn { background:#3df0d0; border-color:#3df0d0; color:#1a0048; } }
+.cta { margin-top:28px; display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+section { padding-block:72px; }
+.tint { background:var(--tint); }
+.compare { position:relative; margin-top:32px; border:1px solid var(--line); border-radius:12px; overflow:hidden; aspect-ratio:16/10; background:#fff; --cut:50%; }
+.compare img { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.compare .top { clip-path:inset(0 0 0 var(--cut)); }
+.compare::after { content:""; position:absolute; inset-block:0; left:var(--cut); width:4px; margin-left:-2px; background:#1a0048; pointer-events:none; }
+.slide { display:grid; grid-template-columns:auto 1fr auto; gap:16px; align-items:center; margin-top:16px; font-weight:600; }
+.slide input { width:100%; accent-color:var(--blue); }
+.split { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center; }
+.split > * { min-width:0; }
+.shot { display:block; max-width:100%; height:auto; border:1px solid var(--line); border-radius:12px; }
+.wide { width:100%; max-width:860px; margin-top:28px; }
+.popup { width:280px; margin-inline:auto; box-shadow:0 16px 40px rgb(26 0 72 / .2); }
+.facts { display:grid; grid-template-columns:repeat(2, 1fr); gap:32px 56px; margin-top:36px; }
+.facts p { margin-top:6px; }
+.comment { border:1px solid var(--line); border-radius:12px; background:var(--paper); padding:20px 24px; }
+.comment p { max-width:none; }
+.comment p:first-child { margin-top:0; }
+.comment.on p { unicode-bidi:plaintext; text-align:start; }
+.check { display:flex; gap:10px; align-items:center; margin-top:16px; font-weight:600; cursor:pointer; width:fit-content; }
+.check input { width:20px; height:20px; accent-color:var(--blue); }
+ol { padding-left:1.3em; margin:20px 0 0; }
+li { margin-top:8px; padding-left:4px; }
+code { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.88em; overflow-wrap:anywhere; }
+footer { padding-block:36px; border-top:1px solid var(--line); }
+@media (max-width:760px) {
+  .hero, .split, .facts { grid-template-columns:1fr; }
+  .hero { padding-block:16px 56px; gap:24px; }
+  .hero img { max-width:170px; order:-1; justify-self:start; }
+  section { padding-block:52px; }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<nav class="wrap">
+  <span class="name">Glyphy</span>
+  <a href="#install">Install</a>
+  <a href="https://github.com/kalagar/Glyphy">GitHub</a>
+</nav>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>Read any website in the font you like.</h1>
+    <p class="soft">Glyphy is a browser extension that puts your installed fonts on the sites you choose. Pick one per site and it stays.</p>
+    <div class="picker">
+      <label for="font">Try it on this page</label>
+      <select id="font">
+        <option value="system-ui, sans-serif">Default</option>
+        <option value="Georgia, serif">Georgia</option>
+        <option value="Verdana, sans-serif">Verdana</option>
+        <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+        <option value="'Courier New', monospace">Courier New</option>
+        <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+      </select>
+    </div>
+    <div class="cta">
+      <a class="btn" href="https://github.com/kalagar/Glyphy/releases/latest">Download the latest release</a>
+      <span class="soft">Free and open source</span>
+    </div>
+  </div>
+  <img src="images/logo.png" width="512" height="512" alt="Glyphy's chameleon mascot, with lines of text on its side">
+</div>
+
+<section class="tint">
+  <div class="wrap">
+    <h2>Same page, different font</h2>
+    <p class="soft">Wikipedia as it ships, and with American Typewriter applied by Glyphy. Drag to compare.</p>
+    <div class="compare" id="compare">
+      <img src="images/before.png" width="1600" height="1000" alt="Wikipedia's Typography article in its default font">
+      <img class="top" src="images/after.png" width="1600" height="1000" alt="The same article set in American Typewriter by Glyphy, with icons unchanged">
+    </div>
+    <div class="slide">
+      <span>Original</span>
+      <input type="range" id="cut" min="0" max="100" value="50" aria-label="Share of the page shown in the original font">
+      <span>Glyphy</span>
+    </div>
+  </div>
+</section>
+
+<section class="wrap split">
+  <div>
+    <h2>Set it from the toolbar</h2>
+    <p>Open the popup, choose a font and save. The open page changes straight away, with no reload.</p>
+    <p>Pause a site without losing its font, or reset it completely. <strong>Alt+Shift+G</strong> opens the popup from the keyboard.</p>
+  </div>
+  <img class="shot popup" src="images/popup.png" width="560" height="654" alt="Glyphy popup with American Typewriter saved for en.wikipedia.org">
+</section>
+
+<section class="tint">
+  <div class="wrap split">
+    <div class="demo">
+      <div class="comment on" id="comment">
+        <p>Great video, thank you!</p>
+        <p>سلام! این ویدیو عالی بود، ممنون.</p>
+        <p>شكرا جزيلا على الشرح الرائع!</p>
+      </div>
+      <label class="check"><input type="checkbox" id="rtl" checked> RTL text support</label>
+    </div>
+    <div>
+      <h2>Right-to-left text that reads right</h2>
+      <p>Persian, Arabic, Hebrew and Urdu often end up aligned to the wrong side. Turn on RTL support for a site to fix it.</p>
+      <p>YouTube, YouTube Studio and ChatGPT get dedicated handling that works out the direction of each piece of text. Other sites need to mark their text as right-to-left.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>All your sites in one place</h2>
+  <p class="soft">The options page lists popular sites and any others you add.</p>
+  <img class="shot wide" src="images/options.png" width="1800" height="1726" loading="lazy" alt="Glyphy options page with fonts set for ChatGPT, YouTube, LinkedIn and GitHub">
+  <div class="facts">
+    <div><h3>Icons keep working</h3><p class="soft">Common icon fonts such as Material Icons and Font Awesome are left alone.</p></div>
+    <div><h3>Your settings stay local</h3><p class="soft">Rules are saved in your browser's local storage. Glyphy sends nothing anywhere.</p></div>
+    <div><h3>Uses the fonts you have</h3><p class="soft">Chrome and Edge list every installed font. In Firefox and Safari, pick from a short list or type a name in the popup.</p></div>
+    <div><h3>Easy to move</h3><p class="soft">Export your rules to a JSON file and import them on another computer.</p></div>
+  </div>
+</section>
+
+<section class="tint" id="install">
+  <div class="wrap split" style="align-items:start">
+    <div>
+      <h2>Install in Chrome or Edge</h2>
+      <p class="soft">Glyphy isn't in the browser stores yet, so you load it by hand.</p>
+      <ol>
+        <li>Download the zip from the <a href="https://github.com/kalagar/Glyphy/releases/latest">latest release</a> and unzip it.</li>
+        <li>Open <code>chrome://extensions</code> or <code>edge://extensions</code>.</li>
+        <li>Turn on <strong>Developer mode</strong>.</li>
+        <li>Click <strong>Load unpacked</strong> and choose the unzipped folder.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Firefox and Safari</h2>
+      <p>In Firefox, open <code>about:debugging#/runtime/this-firefox</code>, click <strong>Load Temporary Add-on…</strong> and choose <code>manifest.json</code>. It stays until you restart Firefox.</p>
+      <p>Safari needs a build in Xcode. Follow the <a href="https://github.com/kalagar/Glyphy#safari">Safari steps in the README</a>.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap soft">
+  MIT licensed. <a href="https://github.com/kalagar/Glyphy">Source code</a> and <a href="https://github.com/kalagar/Glyphy/issues">issues</a> on GitHub.
+  Screenshots show Wikipedia content, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const setFont = () => document.documentElement.style.setProperty('--page-font', $('font').value);
+const setCut = () => $('compare').style.setProperty('--cut', $('cut').value + '%');
+const setRtl = () => $('comment').classList.toggle('on', $('rtl').checked);
+$('font').addEventListener('change', setFont);
+$('cut').addEventListener('input', setCut);
+$('rtl').addEventListener('change', setRtl);
+setFont(); setCut(); setRtl(); // browsers may restore control values on reload
+</script>
+</body>
+</html>

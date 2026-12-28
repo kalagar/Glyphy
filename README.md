@@ -1,4 +1,12 @@
+<img src="docs/images/logo.png" alt="Glyphy chameleon logo" width="120">
+
 # Glyphy
+
+[![CI](https://github.com/kalagar/Glyphy/actions/workflows/ci.yml/badge.svg)](https://github.com/kalagar/Glyphy/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/kalagar/Glyphy)](https://github.com/kalagar/Glyphy/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**[Website](https://kalagar.github.io/Glyphy/)** · **[Download](https://github.com/kalagar/Glyphy/releases/latest)** · **[Changelog](CHANGELOG.md)**
 
 A browser extension (Manifest V3) for Chrome, Edge, Firefox, and Safari that lets you apply any installed system font to specific websites — configured per-domain. Visit a site, pick a font, and it sticks.
 
@@ -17,38 +25,56 @@ A browser extension (Manifest V3) for Chrome, Edge, Firefox, and Safari that let
 
 ## Screenshots
 
-> _Add screenshots here once the extension is loaded in Chrome._
+Wikipedia before and after applying American Typewriter:
+
+| Original | With Glyphy |
+| --- | --- |
+| ![Wikipedia article in its default font](docs/images/before.png) | ![The same article in American Typewriter](docs/images/after.png) |
+
+**Popup**: set the font for the current site.
+
+<img src="docs/images/popup.png" alt="Glyphy popup with a font saved for en.wikipedia.org" width="280">
+
+**Options page**: manage every site in one place.
+
+<img src="docs/images/options.png" alt="Glyphy options page listing popular sites and their fonts" width="720">
+
+<sub>Wikipedia content is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Installation
 
-This extension is not published to the Chrome Web Store. Load it as an unpacked extension:
+Glyphy is not published to any extension store yet, so you load it manually. Download and unzip the
+[latest release](https://github.com/kalagar/Glyphy/releases/latest), or clone this repository. The compiled
+scripts are committed, so no build step is needed.
 
-1. Clone or download this repository.
+### Google Chrome
+
+1. Download or clone Glyphy as described above.
 2. Open `chrome://extensions` in Chrome.
 3. Toggle **Developer mode** on (top-right corner).
-4. Click **Load unpacked** and select the project folder.
-5. The **G** icon appears in the toolbar — pin it for quick access.
+4. Click **Load unpacked** and select the Glyphy folder.
+5. The chameleon icon appears in the toolbar — pin it for quick access.
 
 ### Microsoft Edge
 
 Edge is Chromium-based and runs the extension natively — no code changes needed. Load it as an unpacked extension:
 
-1. Clone or download this repository.
+1. Download or clone Glyphy as described above.
 2. Open `edge://extensions` in Edge.
 3. Toggle **Developer mode** on (bottom-left corner).
-4. Click **Load unpacked** and select the project folder.
-5. The **G** icon appears in the toolbar — pin it for quick access.
+4. Click **Load unpacked** and select the Glyphy folder.
+5. The chameleon icon appears in the toolbar — pin it for quick access.
 
 > **Note:** Edge supports `chrome.fontSettings.getFontList()`, so the system-font dropdown works exactly as in Chrome.
-
-> **Distribution:** Glyphy is not currently published to any extension store. Install it as an unpacked extension using the steps above.
 
 ### Firefox
 
 Load as a temporary add-on (no signing required for local testing):
 
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
-2. Click **Load Temporary Add-on…** and select `manifest.json` from the project folder.
+2. Click **Load Temporary Add-on…** and select `manifest.json` from the Glyphy folder.
+
+Firefox removes temporary add-ons when it restarts.
 
 > **Note on fonts:** Firefox does not implement the `fontSettings` API, so the font dropdown uses a curated built-in list. A free-text field appears below the dropdown so you can type any font name not shown in the list.
 
@@ -105,12 +131,18 @@ Click **Manage all sites** in the popup, or go to your browser's extensions page
 | File | Role |
 | --- | --- |
 | `manifest.json` | Extension manifest (MV3), declares permissions and entry points |
-| `content.js` | Runs at `document_start` on every page; reads the saved font and RTL setting from `chrome.storage.local`; injects a `<style>` for the font override (excluding icon-font selectors) and, when RTL is enabled for the site, injects `unicode-bidi: plaintext; text-align: start` for elements with RTL `lang` or `dir` attributes |
-| `popup.js` / `popup.html` | Toolbar popup; lists system fonts via `chrome.fontSettings.getFontList()` (falls back to a curated list + free-text input on Firefox/Safari where the API is unavailable) and writes `{ font, enabled }` per hostname; shows the active font name as a subtitle in the header; Edge supports the API natively so the full system-font dropdown is available |
-| `options.js` / `options.html` | Full management page; supports popular-site quick rows, custom domain entry, and JSON export/import of all settings |
+| `src/content.js` | Runs at `document_start` on every page; reads the site's saved settings and injects the font and RTL styles; re-renders when settings change |
+| `src/popup.js` / `popup.html` | Toolbar popup; saves `{ font, enabled, rtl }` for the current hostname |
+| `src/options.js` / `options.html` | Management page; popular-site rows, custom domains, and JSON export/import |
+| `src/lib/css.js` | Builds the injected CSS: the font override, icon-font exclusions, and RTL rules (dedicated ones for YouTube/Studio and ChatGPT, generic `lang`/`dir` matching elsewhere) |
+| `src/lib/fonts.js` | Lists system fonts via `chrome.fontSettings.getFontList()`, or a curated list where the API is unavailable (Firefox, Safari) |
+| `src/lib/storage.js` | `chrome.storage.local` helpers, including the `www.` fallback |
+| `src/lib/config.js` | Shared constants, including the sites where RTL is on by default |
+| `content.js`, `popup.js`, `options.js` | Compiled bundles; generated by `npm run build`, do not edit by hand |
 | `options.css` / `popup.css` | Styles for the respective pages |
+| `docs/` | Project website (GitHub Pages) and screenshots; not part of the extension |
 
-The `!important` rule is required to override site-specific font declarations. If a site's icons break after enabling a font, extend the `ICON_EXCLUSIONS` selector constant in `content.js`.
+The `!important` rule is required to override site-specific font declarations. If a site's icons break after enabling a font, extend the `ICON_EXCLUSIONS` selector constant in `src/lib/css.js` and run `npm run build`.
 
 ## Permissions
 
@@ -125,7 +157,8 @@ The `!important` rule is required to override site-specific font declarations. I
 
 1. Fork the repo and create a branch named by **type** (this drives the version bump).
 2. Load the extension from your fork as described in [Installation](#installation).
-3. Make your changes and test across a few sites.
+3. Edit the files in `src/`, run `npm ci` once and then `npm run build`, and test across a few sites.
+   Commit the rebuilt bundles along with your source changes.
 4. Open a pull request with a **conventional-commit title matching the branch type**
    (e.g. `feat: …`). The PR title becomes the squash commit and
    [Release Please](https://github.com/googleapis/release-please) bumps the version
@@ -154,6 +187,7 @@ The `scripts/build.sh` script packages the extension into installable artifacts 
 
 ### Prerequisites
 
+- Node.js and `npm ci` (for esbuild)
 - `zip` (pre-installed on macOS and most Linux distributions)
 - `python3` (used to read the version from `manifest.json`)
 
@@ -184,11 +218,14 @@ The script creates `~/Downloads/glyphy/` if it does not exist and writes:
 3. Enable **Developer mode**.
 4. Click **Load unpacked** and select the unzipped folder.
 
-**Firefox:**
+**Firefox:** the `.xpi` is unsigned, and regular Firefox only installs signed add-ons permanently.
+Load it as a temporary add-on (see [Firefox](#firefox)), or use Firefox Developer Edition or ESR with
+`xpinstall.signatures.required` set to `false` in `about:config`, then:
+
 1. Open `about:addons` in Firefox.
 2. Click the gear icon → **Install Add-on From File…**
 3. Select `glyphy-<version>-firefox.xpi`.
 
 ## License
 
-MIT
+[MIT](LICENSE)
